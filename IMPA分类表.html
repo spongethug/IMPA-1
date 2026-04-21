@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>船舶物资IMPA大类分类表（第七版）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif; background: #f5f7fa; padding: 20px; line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #1a5276, #2980b9); color: white; padding: 30px; text-align: center; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .header h1 { font-size: 26px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .summary { background: white; padding: 20px 25px; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .summary h2 { color: #1a5276; margin-bottom: 15px; font-size: 18px; border-bottom: 2px solid #3498db; padding-bottom: 8px; }
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+        .category-item { background: linear-gradient(135deg, #eaf2f8, #d4e6f1); padding: 10px 15px; border-radius: 6px; font-size: 13px; color: #1a5276; border-left: 4px solid #2980b9; }
+        .category-item:hover { background: linear-gradient(135deg, #d4e6f1, #aed6f1); }
+        .category-block { background: white; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); overflow: hidden; }
+        .category-header { padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; }
+        .category-header:hover { background: #f8f9fa; }
+        .category-header h3 { font-size: 15px; display: flex; align-items: center; gap: 10px; }
+        .category-header .count { background: #3498db; color: white; padding: 3px 12px; border-radius: 15px; font-size: 12px; }
+        .toggle-icon { font-size: 12px; transition: transform 0.3s; color: #7f8c8d; }
+        .category-content { display: none; overflow-x: auto; }
+        .category-content.active { display: block; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: #f8f9fa; padding: 12px 15px; text-align: left; font-weight: 600; color: #2c3e50; border-bottom: 2px solid #dee2e6; font-size: 13px; white-space: nowrap; }
+        td { padding: 10px 15px; border-bottom: 1px solid #ecf0f1; font-size: 13px; }
+        tr:hover { background: #f8f9fa; }
+        td:nth-child(1) { color: #e74c3c; font-weight: 600; white-space: nowrap; width: 180px; }
+        td:nth-child(2) { font-weight: 500; color: #2c3e50; width: 35%; }
+        td:nth-child(3) { color: #7f8c8d; font-size: 12px; }
+        .impa-21 { border-left: 5px solid #e74c3c; }
+        .impa-21 .category-header { background: #fdf2f2; }
+        .impa-33 { border-left: 5px solid #f39c12; }
+        .impa-33 .category-header { background: #fef9e7; }
+        .impa-37 { border-left: 5px solid #9b59b6; }
+        .impa-37 .category-header { background: #f5eef8; }
+        .impa-48 { border-left: 5px solid #3498db; }
+        .impa-48 .category-header { background: #ebf5fb; }
+        .impa-59 { border-left: 5px solid #1abc9c; }
+        .impa-59 .category-header { background: #e8f8f5; }
+        .impa-61 { border-left: 5px solid #2ecc71; }
+        .impa-61 .category-header { background: #e9f7ef; }
+        .impa-62 { border-left: 5px solid #16a085; }
+        .impa-62 .category-header { background: #e0f2f1; }
+        .impa-63 { border-left: 5px solid #d35400; }
+        .impa-63 .category-header { background: #fef5e7; }
+        .impa-65 { border-left: 5px solid #8e44ad; }
+        .impa-65 .category-header { background: #f4ecf7; }
+        .impa-66 { border-left: 5px solid #c0392b; }
+        .impa-66 .category-header { background: #fdedec; }
+        .impa-67 { border-left: 5px solid #27ae60; }
+        .impa-67 .category-header { background: #eafaf1; }
+        .impa-72 { border-left: 5px solid #2980b9; }
+        .impa-72 .category-header { background: #ebf5fb; }
+        .impa-74 { border-left: 5px solid #16a085; }
+        .impa-74 .category-header { background: #e0f2f1; }
+        .impa-75 { border-left: 5px solid #8e44ad; }
+        .impa-75 .category-header { background: #f4ecf7; }
+        .impa-76 { border-left: 5px solid #f39c12; }
+        .impa-76 .category-header { background: #fef9e7; }
+        .impa-79 { border-left: 5px solid #e74c3c; }
+        .impa-79 .category-header { background: #fdf2f2; }
+        .impa-81 { border-left: 5px solid #7f8c8d; }
+        .impa-81 .category-header { background: #f2f3f4; }
+        .nationally { border-left: 5px solid #95a5a6; }
+        .nationally .category-header { background: #f8f9fa; }
+        .footer { text-align: center; padding: 25px; color: #95a5a6; font-size: 12px; margin-top: 30px; }
+        .search-box { background: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .search-box input { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; }
+        .search-box input:focus { outline: none; border-color: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚢 船舶物资IMPA大类分类表</h1>
+            <p>基于《IMPA国际海事采购协会第七版船舶物料指南》(2011-2024)</p>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 搜索产品名称或IMPA大类..." onkeyup="filterTable()">
+        </div>
+        
+        <div class="summary">
+            <h2>📊 IMPA大类速查</h2>
+            <div class="category-grid">
+                <div class="category-item">21类 - 绳索、链条、网类</div>
+                <div class="category-item">33类 - 消防、救生设备</div>
+                <div class="category-item">37类 - 旗帜、标识标志</div>
+                <div class="category-item">48类 - 航海仪器</div>
+                <div class="category-item">59类 - 手工工具(锤、凿)</div>
+                <div class="category-item">61类 - 手工工具(扳手、钳)</div>
+                <div class="category-item">62类 - 手工工具(量具、钻)</div>
+                <div class="category-item">63类 - 油漆工具</div>
+                <div class="category-item">65类 - 油漆、化学品</div>
+                <div class="category-item">66类 - 轴承</div>
+                <div class="category-item">67类 - 化学品</div>
+                <div class="category-item">72类 - 钢管</div>
+                <div class="category-item">74类 - 软管、管接头</div>
+                <div class="category-item">75类 - 阀门</div>
+                <div class="category-item">76类 - 船用设备</div>
+                <div class="category-item">79类 - 电气设备</div>
+                <div class="category-item">81/82类 - 密封材料</div>
+            </div>
+        </div>
+    
+        <!-- IMPA 21类：绳索、链条、网类 -->
+        <div class="category-block impa-21">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🪢 IMPA 21类 - 绳索、链条、网类</h3>
+                <span class="count">9项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>21类-绳索</td><td>纤维撇缆绳</td><td>Fiber Heaving Line</td></tr>
+                    <tr><td>21类-绳索</td><td>三股丙纶黑／黄色缆绳</td><td>Mooring Rope</td></tr>
+                    <tr><td>21类-绳索</td><td>丙纶信号旗绳</td><td>Signal Halyard</td></tr>
+                    <tr><td>21类-绳索</td><td>救生绳</td><td>Rescue Line</td></tr>
+                    <tr><td>21类-绳索</td><td>撇缆绳</td><td>Heaving Line</td></tr>
+                    <tr><td>21类-绳索</td><td>棉信号旗绳</td><td>Cotton Signal Halyard</td></tr>
+                    <tr><td>21类-链条</td><td>常用链条</td><td>Chain</td></tr>
+                    <tr><td>21类-链条</td><td>锚链双头压制保险钢丝绳</td><td>Anchor Chain Safety Wire Rope</td></tr>
+                    <tr><td>21类-网类</td><td>舷梯安全网</td><td>Gangway Safety Net</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 33类：消防、救生设备 -->
+        <div class="category-block impa-33">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🔥 IMPA 33类 - 消防、救生设备</h3>
+                <span class="count">18项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>33类-消防</td><td>N.V. 认可的消防皮龙</td><td>N.V. Approved Fire Hose</td></tr>
+                    <tr><td>33类-消防</td><td>消防栓50MM</td><td>Fire Hydrant</td></tr>
+                    <tr><td>33类-消防</td><td>消防栓F扳手</td><td>Fire Hydrant Wrench</td></tr>
+                    <tr><td>33类-消防</td><td>两用枪头（直流、水雾）</td><td>Combination Nozzle</td></tr>
+                    <tr><td>33类-消防</td><td>救生艇探照灯</td><td>Searchlight</td></tr>
+                    <tr><td>33类-救生</td><td>气胀式工作救生衣（梯口使用）</td><td>Inflatable Work Life Jacket</td></tr>
+                    <tr><td>33类-救生</td><td>救生圈</td><td>Lifebuoy</td></tr>
+                    <tr><td>33类-救生</td><td>海水电池救生衣灯</td><td>Sea Water Battery Life Jacket Light</td></tr>
+                    <tr><td>33类-救生</td><td>救生/助艇保温用具</td><td>Lifeboat/Davit Launched Life Raft</td></tr>
+                    <tr><td>33类-PPE</td><td>防寒服</td><td>Winter Jacket</td></tr>
+                    <tr><td>33类-PPE</td><td>护目镜</td><td>Safety Glasses</td></tr>
+                    <tr><td>33类-PPE</td><td>自给式呼吸器面罩</td><td>SCBA Mask</td></tr>
+                    <tr><td>33类-PPE</td><td>软框护目镜 Sightgard IV</td><td>Soft Frame Goggles</td></tr>
+                    <tr><td>33类-检测</td><td>烟感探测器测试喷雾</td><td>Smoke Detector Test Spray</td></tr>
+                    <tr><td>33类-PPE</td><td>一次性手套</td><td>Disposable Gloves</td></tr>
+                    <tr><td>33类-PPE</td><td>天然橡胶手套</td><td>Rubber Gloves</td></tr>
+                    <tr><td>33类-PPE</td><td>橡胶工作手套</td><td>Rubber Coated Work Gloves</td></tr>
+                    <tr><td>33类-PPE</td><td>N95口罩</td><td>N95 Mask</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 37类：旗帜、标识标志 -->
+        <div class="category-block impa-37">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🚩 IMPA 37类 - 旗帜、标识标志</h3>
+                <span class="count">50项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>37类-国旗</td><td>商船国旗（越南、日本、埃及、泰国、新加坡、沙特、菲律宾、巴基斯坦、马来西亚、科威特、韩国、伊拉克、印尼、印度、坦桑尼亚、卡塔尔、吉布提、也门、斯里兰卡、阿曼、肯尼亚、约旦、柬埔寨、孟加拉国）</td><td>National Flag</td></tr>
+                    <tr><td>37类-国旗</td><td>商船国旗（中华人民共和国）</td><td>National Flag of PRC</td></tr>
+                    <tr><td>37类-国旗</td><td>字母旗B</td><td>Letter Flag B</td></tr>
+                    <tr><td>37类-IMO标识</td><td>IMO标识-通风进口或出口的关闭装置（货物处所/机器处所/起居处所）</td><td>IMO Sign - Closure for Ventilation</td></tr>
+                    <tr><td>37类-IMO标识</td><td>IMO标识-防火控制图、遥控舱底泵、遥控应急消防泵</td><td>IMO Sign - Fire Control Plan, Remote Pumps</td></tr>
+                    <tr><td>37类-IMO标识</td><td>应急逃生通道IMO标志</td><td>IMO Sign - Emergency Escape Route</td></tr>
+                    <tr><td>37类-IMO标识</td><td>紧急火警按钮、感温、感烟IMO标贴</td><td>IMO Sign - Fire Alarm, Heat/Smoke Detector</td></tr>
+                    <tr><td>37类-IMO标识</td><td>消防栓、灭火毯、EXIT标识</td><td>IMO Sign - Fire Hydrant, Fire Blanket, Exit</td></tr>
+                    <tr><td>37类-IMO标识</td><td>标示贴 - 必须穿防护服/救生衣/防护手套/安全帽</td><td>Mandatory Signs</td></tr>
+                    <tr><td>37类-IMO标识</td><td>标示贴 - 当心滑跌/碰头/有电危险/触电</td><td>Warning Signs</td></tr>
+                    <tr><td>37类-IMO标识</td><td>336084/336080 干粉/泡沫灭火器标识</td><td>IMO Sign - Fire Extinguisher</td></tr>
+                    <tr><td>37类-IMO标识</td><td>禁止吸烟、封闭场所入口安全标识</td><td>Sign - No Smoking, Enclosed Space Entry</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 48类：航海仪器 -->
+        <div class="category-block impa-48">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🧭 IMPA 48类 - 航海仪器</h3>
+                <span class="count">6项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>48类-罗经</td><td>磁罗经液体</td><td>Magnetic Compass Liquid</td></tr>
+                    <tr><td>48类-罗经</td><td>磁罗经灯泡</td><td>Magnetic Compass Bulb</td></tr>
+                    <tr><td>48类-航海仪器</td><td>手摇兆欧表</td><td>Hand Crank Megohmmeter</td></tr>
+                    <tr><td>48类-航海仪器</td><td>模拟信号发生器</td><td>Simulation Signal Generator</td></tr>
+                    <tr><td>48类-航海仪器</td><td>球形干湿温度计</td><td>Ball Type Dry and Wet Thermometer</td></tr>
+                    <tr><td>48类-航海仪器</td><td>右舷灯 STI-VC2100NLC</td><td>Starboard Light</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 59类：手工工具(锤子、凿子) -->
+        <div class="category-block impa-59">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🔨 IMPA 59类 - 手工工具(锤子、凿子)</h3>
+                <span class="count">12项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>59类-锤子</td><td>低振动单头除锈锤、气动除锈锤 SF1、气动除锈锤</td><td>Scaling Hammer</td></tr>
+                    <tr><td>59类-锤子</td><td>球头手锤、敲锈锤连柄、气动敲锈榔头</td><td>Ball Pein Hammer</td></tr>
+                    <tr><td>59类-凿子</td><td>防爆三角刮刀、叉头弯凿撬棒</td><td>Non-Spark Tool, Prybar</td></tr>
+                    <tr><td>59类-工具</td><td>手动铆工具、防爆双平面锤</td><td>Riveting Tool, Non-Spark Tool</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 61类：手工工具(扳手、钳子、螺丝刀) -->
+        <div class="category-block impa-61">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🔧 IMPA 61类 - 手工工具(扳手、钳子、螺丝刀)</h3>
+                <span class="count">85项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>61类-螺丝刀</td><td>木柄十字/一字螺丝刀（重型）、十字/一字螺丝刀、短柄螺丝刀</td><td>Screwdriver</td></tr>
+                    <tr><td>61类-螺丝刀</td><td>十字头塑料棘轮手柄螺丝刀、电工螺丝刀、电工螺丝刀组套</td><td>Ratchet Screwdriver, Electrician Screwdriver</td></tr>
+                    <tr><td>61类-扳手</td><td>开口/梅花扳手组、活动扳手150/250mm、活络板手（重型）</td><td>Wrench Set, Adjustable Wrench</td></tr>
+                    <tr><td>61类-扳手</td><td>内六角板手、L型内六角板手、铬钒钢/世达内六角扳手组</td><td>Allen Wrench Set</td></tr>
+                    <tr><td>61类-扳手</td><td>十二角双头棘轮套筒板手、开口和十二角套筒板手</td><td>Double Head Ratchet Wrench, Combination Wrench</td></tr>
+                    <tr><td>61类-扳手</td><td>套筒板手用棘轮手柄、一头开口一头梅花扳手</td><td>Ratchet Handle</td></tr>
+                    <tr><td>61类-扳手</td><td>重型直形管板钳/管子板手、米子内六角扳手</td><td>Pipe Wrench, Torx Allen Wrench</td></tr>
+                    <tr><td>61类-钳子</td><td>尖嘴钳、侧剪钳(有绝缘手柄)、弯嘴钳</td><td>Long Nose Plier, Side Cutting Plier</td></tr>
+                    <tr><td>61类-钳子</td><td>钢丝钳(有绝缘手柄)、小型斜嘴钳、强力对剪钳</td><td>Heavy Duty Diagonal Cutting Plier</td></tr>
+                    <tr><td>61类-钳子</td><td>细口尖嘴钳（塑料绝缘手柄）、老虎钳、斜口钳</td><td>Long Needle Nose Plier, Combination Plier</td></tr>
+                    <tr><td>61类-其他工具</td><td>手柄式电焊用面罩、气动扳手、锂电池电动扳手</td><td>Welding Helmet, Impact Wrench</td></tr>
+                    <tr><td>61类-其他工具</td><td>压杆式牛油枪、气动牛油加油泵、牛油枪软管连接头</td><td>Lever Type Grease Gun</td></tr>
+                    <tr><td>61类-其他工具</td><td>塑料手泵、手摇泵、气动隔膜泵、气动膜片泵</td><td>Diaphragm Pump, Rotary Pump</td></tr>
+                    <tr><td>61类-其他工具</td><td>铝合金折叠梯、桌虎钳回转支架、圆枕桌虎钳</td><td>Folding Ladder, Bench Vise</td></tr>
+                    <tr><td>61类-其他工具</td><td>直齿轮链条葫芦、强力油泵、金属注射油壶</td><td>Spur Gear Chain Hoist, Oiler Pump</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 62类：手工工具(量具、钻头) -->
+        <div class="category-block impa-62">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>📏 IMPA 62类 - 手工工具(量具、钻头)</h3>
+                <span class="count">25项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>62类-量具</td><td>钢卷尺5m、钢卷尺、量油尺、钢量油尺</td><td>Measuring Tape, Oil Gauge Tape</td></tr>
+                    <tr><td>62类-量具</td><td>游标卡尺(公制)</td><td>Vernier Caliper</td></tr>
+                    <tr><td>62类-量具</td><td>数字万用表、钳形电流表、测温枪</td><td>Digital Multimeter, Clamp Meter</td></tr>
+                    <tr><td>62类-钻头</td><td>不锈钢钻头组、钨钢高速合金钻头、直柄麻花钻头组</td><td>Drill Bit Set, Twist Drill</td></tr>
+                    <tr><td>62类-钻头</td><td>段阶孔钻、反攻丝锥</td><td>Step Drill, Reverse Tap</td></tr>
+                    <tr><td>62类-其他</td><td>公制粗牙螺纹丝攻组、切管工具组</td><td>Screw Plate Set, Flaring Tool Set</td></tr>
+                    <tr><td>62类-其他</td><td>什锦锉、金刚石什锦锉套装</td><td>Needle File Set, Diamond Needle File Set</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 63类：油漆工具 -->
+        <div class="category-block impa-63">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🎨 IMPA 63类 - 油漆工具</h3>
+                <span class="count">25项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>63类-刷子</td><td>扁漆刷、甲板刷、弯头漆刷、扁笔刷</td><td>Paint Brush, Deck Brush</td></tr>
+                    <tr><td>63类-刷子</td><td>滚筒漆刷、备用漆刷滚筒（羊毛）、迷你刷头</td><td>Paint Roller, Brush Head</td></tr>
+                    <tr><td>63类-刷子</td><td>Vikan刷</td><td>Vikan Brush</td></tr>
+                    <tr><td>63类-钢丝刷</td><td>杯状/碗状钢丝刷、钢丝刷、角磨机钢丝刷</td><td>Cup Wire Brush, Wire Brush</td></tr>
+                    <tr><td>63类-钢丝刷</td><td>铜丝手刷</td><td>Brass Hand Brush</td></tr>
+                    <tr><td>63类-其他</td><td>油灰刀、油漆伸缩杆、铝制伸缩杆</td><td>Putty Knife, Extension Pole</td></tr>
+                    <tr><td>63类-其他</td><td>角磨机、气动角磨机、角磨机切割/割片</td><td>Angle Grinder, Cutting Disc</td></tr>
+                    <tr><td>63类-其他</td><td>电动手磨机、气体割枪、喷嘴清通针</td><td>Electric Die Grinder, Gas Cutting Torch</td></tr>
+                    <tr><td>63类-其他</td><td>玻璃胶枪、中滚刷</td><td>Caulking Gun, Roller Brush</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 65类：油漆、化学品 -->
+        <div class="category-block impa-65">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🧪 IMPA 65类 - 油漆、化学品</h3>
+                <span class="count">20项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>65类-油漆</td><td>红色/黑色自喷漆、油漆笔PAINT MARKERS</td><td>Spray Paint, Paint Marker</td></tr>
+                    <tr><td>65类-油漆</td><td>高温牛油脂、红色耐高温密封胶、结构胶</td><td>High Temperature Grease, Sealant</td></tr>
+                    <tr><td>65类-化学品</td><td>洗衣粉、威猛先生、洗洁精</td><td>Laundry Detergent, Dishwashing Liquid</td></tr>
+                    <tr><td>65类-化学品</td><td>润滑除锈剂、次氯酸钠、8112/金属清洗剂</td><td>Lubricant Rust Remover, Metal Cleaner</td></tr>
+                    <tr><td>65类-化学品</td><td>生物清洁剂培养菌、厕所清洁剂、厨房管道疏通剂</td><td>Biological Cleaner, Toilet Cleaner</td></tr>
+                    <tr><td>65类-化学品</td><td>电气接点清洁剂、精密电器清洗剂</td><td>Electrical Contact Cleaner</td></tr>
+                    <tr><td>65类-化学品</td><td>502胶水、哥俩好AB胶、甘油、多用途润滑油</td><td>Super Glue, AB Glue, Glycerin</td></tr>
+                    <tr><td>65类-化学品</td><td>生料带、玻璃胶、耐油硅酮密封胶、螺纹胶</td><td>Thread Seal Tape, Sealant</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 66类：轴承 -->
+        <div class="category-block impa-66">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>⚙️ IMPA 66类 - 轴承</h3>
+                <span class="count">20项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>66类-轴承</td><td>单盖/双盖单列深槽滚珠轴承-6300RS/ZZ系列</td><td>Deep Groove Ball Bearing</td></tr>
+                    <tr><td>66类-轴承</td><td>开式单列深槽滚珠轴承-6300/6300 C3系列</td><td>Open Deep Groove Ball Bearing</td></tr>
+                    <tr><td>66类-轴承</td><td>单防尘盖单列深槽滚珠轴承-6000Z系列</td><td>Single Shield Deep Groove Ball Bearing</td></tr>
+                    <tr><td>66类-轴承</td><td>闭式单列深槽滚珠轴承-6200ZZ/6000ZZ系列</td><td>Double Shield Deep Groove Ball Bearing</td></tr>
+                    <tr><td>66类-轴承</td><td>SKF 轴承 6208DDUC3</td><td>SKF Bearing 6208DDUC3</td></tr>
+                    <tr><td>66类-碳刷</td><td>碳刷、FURUNO 古野品牌X波段雷达碳刷</td><td>Carbon Brush</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 67类：化学品 -->
+        <div class="category-block impa-67">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🧴 IMPA 67类 - 化学品</h3>
+                <span class="count">10项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>67类-化学品</td><td>老鼠药、灭蟑螂药、苍蝇贴</td><td>Rat Poison, Cockroach Fumigator, Fly Sticker</td></tr>
+                    <tr><td>67类-化学品</td><td>环氧金属修补膏、弹性体修补液、80修补液</td><td>Epoxy Metal Repair Putty</td></tr>
+                    <tr><td>67类-化学品</td><td>塑料钢树脂粘合剂和硬化剂</td><td>Plastic Steel Resin Adhesive</td></tr>
+                    <tr><td>67类-化学品</td><td>铁水泥</td><td>Iron Cement</td></tr>
+                    <tr><td>67类-化学品</td><td>备用丙烷气瓶</td><td>Spare Propane Cylinder</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 72类：钢管 -->
+        <div class="category-block impa-72">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🔩 IMPA 72类 - 钢管</h3>
+                <span class="count">8项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>72类-钢管</td><td>钢管、无缝钢管（镀锌）</td><td>Steel Pipe, Seamless Steel Pipe</td></tr>
+                    <tr><td>72类-钢管</td><td>钢板（备注尺寸）、厚度2/3.2/6mm</td><td>Steel Plate</td></tr>
+                    <tr><td>72类-钢管</td><td>扁铁、角铁、钢筋、花钢板</td><td>Flat Iron, Angle Iron, Checker Plate</td></tr>
+                    <tr><td>72类-钢管</td><td>白铁皮、镀锌铁丝</td><td>Galvanized Sheet, Galvanized Iron Wire</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 74类：软管、管接头 -->
+        <div class="category-block impa-74">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🔗 IMPA 74类 - 软管、管接头</h3>
+                <span class="count">35项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>74类-软管</td><td>高压空气软管、橡皮空气管</td><td>High Pressure Air Hose, Rubber Air Hose</td></tr>
+                    <tr><td>74类-软管</td><td>P.V.C工业用管、钢圈混入P.V.C工业用管</td><td>PVC Hose, Steel Wire Reinforced PVC Hose</td></tr>
+                    <tr><td>74类-软管</td><td>红色耐油耐高温橡胶软管、镀铬PVC淋浴软管</td><td>Oil Resistant Rubber Hose, Shower Hose</td></tr>
+                    <tr><td>74类-软管</td><td>玻璃丝耐高温管（定纹管）</td><td>Fiberglass High Temperature Tube</td></tr>
+                    <tr><td>74类-管接头</td><td>单向开关型多用途接头、空气管快速接头</td><td>Multi-Purpose Coupler, Air Hose Quick Coupler</td></tr>
+                    <tr><td>74类-管接头</td><td>铜管喇叭口三通管接/管接头(公制)</td><td>Flared Tee, Flared Union</td></tr>
+                    <tr><td>74类-管接头</td><td>铸铜空气管接头、聚丙烯管卡</td><td>Bronze Air Hose Connection</td></tr>
+                    <tr><td>74类-管接头</td><td>卡箍15-24/22-32mm、喉箍</td><td>Hose Clamp</td></tr>
+                    <tr><td>74类-管接头</td><td>皮龙接头卡环、不锈钢软管卡箍</td><td>Hose Coupling Ring, SS Hose Band</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 75类：阀门 -->
+        <div class="category-block impa-75">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🚿 IMPA 75类 - 阀门</h3>
+                <span class="count">15项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>75类-球阀</td><td>主机透平干洗管路上球阀、DIN型不锈钢球阀</td><td>Ball Valve, DIN SS Ball Valve</td></tr>
+                    <tr><td>75类-截止阀</td><td>船用青铜活接头阀盖式直角阀F-7347/球形阀F-7348</td><td>Globe Valve, Angle Valve</td></tr>
+                    <tr><td>75类-闸阀</td><td>青铜内螺纹球形阀/闸门阀JIS-B-2023</td><td>Bronze Screwed Globe/Gate Valve</td></tr>
+                    <tr><td>75类-止回阀</td><td>截止止回阀DN40/直角截止止回阀</td><td>Stop Check Valve, Angle Stop Check Valve</td></tr>
+                    <tr><td>75类-阀门</td><td>截止阀DN15/25/65</td><td>Globe Valve DN15/25/65</td></tr>
+                    <tr><td>75类-蝶阀</td><td>DIN型铸铁碟阀、蝶阀密封套、消防皮龙阀</td><td>DIN Butterfly Valve</td></tr>
+                    <tr><td>75类-其他</td><td>遥控按钮盒、组合开关</td><td>Remote Control Button Box, Combination Switch</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 76类：船用设备 -->
+        <div class="category-block impa-76">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>⚓ IMPA 76类 - 船用设备</h3>
+                <span class="count">30项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>76类-泵/马达</td><td>E212海水马达</td><td>Seawater Motor</td></tr>
+                    <tr><td>76类-风机</td><td>低噪音轴流式风机、便携式轴流风机</td><td>Axial Flow Fan, Portable Axial Fan</td></tr>
+                    <tr><td>76类-仪表</td><td>轴向/径向/径向有边船用压力表、甘油填充式压力表</td><td>Pressure Gauge</td></tr>
+                    <tr><td>76类-仪表</td><td>防爆浮球液位控制器、压力控制器</td><td>Float Level Controller, Pressure Controller</td></tr>
+                    <tr><td>76类-仪表</td><td>温度表、电热风枪</td><td>Thermometer, Hot Air Gun</td></tr>
+                    <tr><td>76类-密封</td><td>水密门/窗胶条、绑扎桥橡胶垫、舱盖猫窝橡皮条</td><td>Watertight Door/Window Gasket</td></tr>
+                    <tr><td>76类-密封</td><td>百叶窗胶条、尾抛式救生艇尾门橡胶密封条</td><td>Hatch Cover Gasket</td></tr>
+                    <tr><td>76类-密封</td><td>舱盖拐角胶条、下舱人孔盖水密胶条、鹅颈式通风筒水密胶条</td><td>Hatch Cover Corner Gasket</td></tr>
+                    <tr><td>76类-设备</td><td>吸尘器、救助艇启动液、辅机气阀研磨器皮碗</td><td>Pneumatic Vacuum Cleaner</td></tr>
+                    <tr><td>76类-设备</td><td>空气枪150mm、排气系统修补用具</td><td>Air Gun, Exhaust Repair Kit</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 79类：电气设备 -->
+        <div class="category-block impa-79">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>💡 IMPA 79类 - 电气设备</h3>
+                <span class="count">60项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>79类-灯具</td><td>工作头灯、LED头灯、神火手电筒</td><td>Work Headlamp, LED Headlamp, Flashlight</td></tr>
+                    <tr><td>79类-灯具</td><td>荧光舱顶灯、荧光灯管、LED日光灯管</td><td>Fluorescent Ceiling Light, LED Fluorescent Tube</td></tr>
+                    <tr><td>79类-灯具</td><td>LED灯泡、投光灯、户外LED投光灯</td><td>LED Bulb, Floodlight</td></tr>
+                    <tr><td>79类-灯具</td><td>船用床头灯、防水船用墙壁灯</td><td>Marine Bedhead Light, Waterproof Marine Wall Light</td></tr>
+                    <tr><td>79类-灯具</td><td>信号灯总成、信号灯玻璃外罩</td><td>Signal Light Assembly, Signal Light Glass Cover</td></tr>
+                    <tr><td>79类-灯具</td><td>管状透明卡口指示灯泡BA-15D、管状航行灯泡</td><td>Tubular Navigation Bulb</td></tr>
+                    <tr><td>79类-灯具</td><td>卡口/螺口管状航行灯泡B-22/E-26</td><td>Bayonet/Screw Tubular Navigation Bulb</td></tr>
+                    <tr><td>79类-灯具配件</td><td>启辉器、日光灯镇流器/荧光灯镇流器/船用荧光灯镇流器</td><td>Starter, Ballast</td></tr>
+                    <tr><td>79类-灯具配件</td><td>日光灯灯脚</td><td>Fluorescent Lamp Holder</td></tr>
+                    <tr><td>79类-开关插座</td><td>多用插座、插线板、公牛插排/公牛两角插头</td><td>Multi-Purpose Socket, Power Strip</td></tr>
+                    <tr><td>79类-开关插座</td><td>两脚/三脚插头、公牛三相插头</td><td>2-Pin/3-Pin Plug, 3-Phase Plug</td></tr>
+                    <tr><td>79类-开关插座</td><td>日光灯开关、无防水跷板式开关</td><td>Fluorescent Light Switch, Switch</td></tr>
+                    <tr><td>79类-断路器</td><td>空气开关、三相塑壳式空气开关</td><td>Circuit Breaker</td></tr>
+                    <tr><td>79类-电气</td><td>交流/接触器、按钮开关CNAOM、压力传感器</td><td>AC Contactor, Push Button Switch</td></tr>
+                    <tr><td>79类-电气</td><td>电工包、电焊条(低碳钢)、焊枪（锡）</td><td>Electrician Bag, Welding Electrode</td></tr>
+                    <tr><td>79类-电气</td><td>电焊线/焊把线、电焊用手套</td><td>Welding Cable, Welding Gloves</td></tr>
+                    <tr><td>79类-电气</td><td>无铅松香芯焊锡丝</td><td>Lead-free Rosin Core Solder Wire</td></tr>
+                    <tr><td>79类-电池</td><td>南孚干电池1.5V、干电池1#/5#/7#</td><td>Nanfu Dry Battery, D/AA/AAA Battery</td></tr>
+                    <tr><td>79类-电池</td><td>ups不间断电源免维护蓄电池</td><td>UPS Maintenance Free Battery</td></tr>
+                    <tr><td>79类-电缆</td><td>船用电缆、船用电缆线、船用三相电缆</td><td>Marine Cable, Marine Three Phase Cable</td></tr>
+                    <tr><td>79类-电缆</td><td>延长线轮、电缆卡箍</td><td>Extension Cable Reel, Cable Tie</td></tr>
+                    <tr><td>79类-电缆</td><td>双股PVC电线、单芯双色接地线（软）</td><td>Twin PVC Wire, Ground Wire</td></tr>
+                    <tr><td>79类-电缆</td><td>普通机器配线用PVC电线、无卤电缆</td><td>PVC Wire, Halogen-Free Cable</td></tr>
+                    <tr><td>79类-通信</td><td>防爆对讲机、空气呼吸器骨传导通信单元</td><td>Explosion-Proof Walkie-Talkie</td></tr>
+                    <tr><td>79类-通信</td><td>ICOM GM600甚高频话筒、手持对讲机</td><td>VHF Microphone, Handheld Walkie-Talkie</td></tr>
+                    <tr><td>79类-通信</td><td>消防员装备对讲机IMO图贴、电话机</td><td>IMO Sign - Walkie-Talkie, Telephone</td></tr>
+                    <tr><td>79类-其他</td><td>智能控制（变送）仪、绿光激光笔、绝缘地垫</td><td>Intelligent Control Instrument</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- IMPA 81/82类：密封材料 -->
+        <div class="category-block impa-81">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🔒 IMPA 81/82类 - 密封材料</h3>
+                <span class="count">25项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>IMPA大类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>81/82类-盘根</td><td>膨胀石墨盘根、聚四氟乙烯纤维盘根、非石棉编制盘根</td><td>Expanded Graphite Packing, PTFE Fiber Packing</td></tr>
+                    <tr><td>81/82类-垫片</td><td>橡胶垫片、合成橡胶垫片</td><td>Rubber Gasket, Synthetic Rubber Sheet</td></tr>
+                    <tr><td>81/82类-垫片</td><td>金属插入石墨垫片、非石棉云母垫片</td><td>Graphite Gasket with Metal Insert</td></tr>
+                    <tr><td>81/82类-垫片</td><td>夹凡布橡皮垫片、耐高温纸垫片、尼龙垫片</td><td>Canvas Insert Rubber Gasket</td></tr>
+                    <tr><td>81/82类-法兰</td><td>DN40/50/80法兰盘、法兰盘</td><td>Flange DN40/50/80</td></tr>
+                    <tr><td>81/82类-法兰</td><td>钢管焊接平面法兰(5/10kgf/cm2)</td><td>Welding Neck Flange</td></tr>
+                    <tr><td>81/82类-法兰</td><td>DIN铸钢法兰（盲法兰）、DIN2533铸铁法兰</td><td>Blind Flange, DIN2533 Cast Iron Flange</td></tr>
+                    <tr><td>81/82类-机械密封</td><td>生活日用淡水泵/消防泵/应急消防泵机械密封</td><td>Mechanical Seal</td></tr>
+                    <tr><td>81/82类-机械密封</td><td>供油泵骨架油封</td><td>Oil Seal</td></tr>
+                    <tr><td>81/82类-密封</td><td>水密门胶条、端部/三通/90°平角橡皮接头</td><td>Watertight Door Gasket, Rubber Joint</td></tr>
+                    <tr><td>81/82类-密封</td><td>绝缘油泥、电气绝缘橡皮手套、电气套管</td><td>Insulating Putty, Insulated Rubber Gloves</td></tr>
+                    <tr><td>81/82类-其他</td><td>弹性挡圈组</td><td>Retaining Ring Set</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 无IMPA码/国内产品 -->
+        <div class="category-block nationally">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <h3>🏷️ 无IMPA码/国内产品/品牌专属 (需进一步核实)</h3>
+                <span class="count">70+项</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="category-content">
+                <table>
+                    <tr><th>分类</th><th>产品中文描述</th><th>产品英文描述</th></tr>
+                    <tr><td>品牌产品</td><td>HP墨盒/惠普打印机墨盒/惠普打印机</td><td>HP Printer Cartridge</td></tr>
+                    <tr><td>生活用品</td><td>筷子、切菜刀、不锈钢料理锅、饭碗</td><td>Chopsticks, Kitchenware</td></tr>
+                    <tr><td>生活用品</td><td>床上三件套、床单、枕套、被套、毛巾</td><td>Bedding, Towel</td></tr>
+                    <tr><td>生活用品</td><td>雨鞋、橡胶长筒靴、一次性雨衣</td><td>Rain Boots, Raincoat</td></tr>
+                    <tr><td>清洁用品</td><td>塑料桶/水桶、拖把桶、拖把头/拖把</td><td>Plastic Bucket, Mop</td></tr>
+                    <tr><td>清洁用品</td><td>塑料扫把、竹扫把、畚箕、簸箕</td><td>Broom, Dust Pan</td></tr>
+                    <tr><td>清洁用品</td><td>橡胶扫水帚、地板刷、马桶刷</td><td>Squeegee, Floor Wiper</td></tr>
+                    <tr><td>清洁用品</td><td>清洁用破布/破布、全棉白破布、棉纱</td><td>Cotton Rag, Cotton Yarn</td></tr>
+                    <tr><td>清洁用品</td><td>吸油毡、气动除锈刷、苍蝇拍</td><td>Oil Absorbent Pad</td></tr>
+                    <tr><td>办公用品</td><td>铅笔、笔芯、中性笔、马克笔、荧光笔、白板笔</td><td>Pen, Marker, Highlighter</td></tr>
+                    <tr><td>办公用品</td><td>修正带/修正液、橡皮泥、固体胶棒</td><td>Correction Tape, Glue Stick</td></tr>
+                    <tr><td>办公用品</td><td>印台、订书钉/订书器、打孔机</td><td>Stamp Pad, Stapler</td></tr>
+                    <tr><td>办公用品</td><td>剪刀/裁剪刀、美工刀/刀片、裁纸机</td><td>Scissors, Utility Knife</td></tr>
+                    <tr><td>办公用品</td><td>笔记本、文件夹、A4塑封机</td><td>Notebook, File Folder</td></tr>
+                    <tr><td>办公用品</td><td>打印纸/复印纸、热敏纸、便利贴</td><td>Printing Paper, Thermal Paper</td></tr>
+                    <tr><td>办公用品</td><td>磁夹、纸胶带/透明胶带/美纹纸胶带/电工胶带</td><td>Magnetic Clip, Tape</td></tr>
+                    <tr><td>办公用品</td><td>高压橡胶自粘带、铝箔胶带</td><td>Self-Adhesive Tape</td></tr>
+                    <tr><td>办公用品</td><td>直尺、铅笔刨、石英挂钟</td><td>Ruler, Pencil Sharpener</td></tr>
+                    <tr><td>包装材料</td><td>蛇皮袋/编织袋/吨袋、塑料垃圾袋/大垃圾袋/垃圾袋</td><td>Woven Bag, Garbage Bag</td></tr>
+                    <tr><td>包装材料</td><td>吊货袋、舱盖帆布（丙纶）、防水帆布</td><td>Cargo Sling Bag, Tarpaulin</td></tr>
+                    <tr><td>电气设备</td><td>插头及插座组、公牛插线排、5P大电流插头</td><td>Plug and Socket Set</td></tr>
+                    <tr><td>电气设备</td><td>鼠标、移动U盘</td><td>Mouse, USB Flash Drive</td></tr>
+                    <tr><td>紧固件</td><td>D型螺柱销卸扣（黑皮）、不锈钢缆绳卡箍</td><td>Shackle, Wire Rope Clip</td></tr>
+                    <tr><td>紧固件</td><td>十字槽头螺丝、不锈钢六角头螺杆(带螺母)</td><td>Screw, SS Hex Head Bolt</td></tr>
+                    <tr><td>紧固件</td><td>六角头未镀锌螺栓(带螺母)、铆钉</td><td>Hex Head Bolt, Rivet</td></tr>
+                    <tr><td>紧固件</td><td>全螺纹钢螺杆、铜鼻子套装</td><td>Fully Threaded Stud, Copper Lug Set</td></tr>
+                    <tr><td>卫生用品</td><td>浴室脚垫/尼龙脚垫/橡胶门垫</td><td>Bath Mat, Door Mat</td></tr>
+                    <tr><td>卫生用品</td><td>3M防油污脚垫用底垫、吸水防滑脚垫</td><td>Mat Base, Anti-slip Floor Mat</td></tr>
+                    <tr><td>生活用品</td><td>钢丝球、洗碗海绵、厨房用抹布</td><td>Steel Wool, Dish Sponge</td></tr>
+                    <tr><td>生活用品</td><td>太空棉被、一次性手套/防油耐酸塑料手套</td><td>Space Cotton Quilt, Gloves</td></tr>
+                    <tr><td>生活用品</td><td>纱手套/线手套、小牛皮工作手套</td><td>Yarn/Work Gloves</td></tr>
+                    <tr><td>生活用品</td><td>圣诞树式耳塞</td><td>Christmas Tree Earplug</td></tr>
+                    <tr><td>卫浴设备</td><td>电冰箱、全自动滚筒洗衣机、自动保温电饭锅</td><td>Refrigerator, Washing Machine</td></tr>
+                    <tr><td>卫浴设备</td><td>单柄淋浴龙头、小型洗脸台、贺众饮水机滤器</td><td>Shower Faucet, Water Dispenser Filter</td></tr>
+                    <tr><td>卫浴设备</td><td>镀铬手持花洒、手持花洒套装</td><td>Hand Shower</td></tr>
+                    <tr><td>卫浴设备</td><td>标准型闭门器</td><td>Door Closer</td></tr>
+                    <tr><td>船舶设备</td><td>水手刀、手推车轮子、不锈钢垃圾桶</td><td>Sailor Knife, Hand Truck Wheel</td></tr>
+                    <tr><td>船舶设备</td><td>餐厅椅子、白尼龙垫床板</td><td>Dining Chair, Bed Board</td></tr>
+                    <tr><td>舱盖设备</td><td>水手长贮藏间小舱口盖、单面启闭风雨密舱口盖</td><td>Hatch Cover</td></tr>
+                    <tr><td>舱盖设备</td><td>CCS船检证书、双/单开钢质检修门</td><td>CCS Certificate, Steel Access Door</td></tr>
+                    <tr><td>舱盖设备</td><td>配套型材/补配套型材（18米）、板材（围壁用）、天花板</td><td>Profile, Ceiling Panel</td></tr>
+                    <tr><td>舱盖设备</td><td>调离式舱口盖支撑块、锚机刹车带</td><td>Hatch Support Block</td></tr>
+                    <tr><td>舱盖设备</td><td>尾轴防护罩渔网刀</td><td>Tail Shaft Guard Fishing Knife</td></tr>
+                    <tr><td>木器</td><td>不锈钢滤油网漏勺、擀面杖、切菜板（硬木）</td><td>Oil Strainer, Cutting Board</td></tr>
+                    <tr><td>木器</td><td>螺纹扣木质扫帚</td><td>Threaded Wooden Broom</td></tr>
+                    <tr><td>其他</td><td>水产品、瓷器盘子</td><td>Porcelain Plate</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📌 本分类表基于《IMPA国际海事采购协会第七版船舶物料指南》(2011-2024)</p>
+            <p>⚠️ 标记为"无IMPA码"的产品可能为国内产品、品牌专属或非标准品，建议通过duomaide.com等平台核实具体IMPA编码</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleCategory(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            content.classList.toggle('active');
+            icon.textContent = content.classList.contains('active') ? '▲' : '▼';
+        }
+
+        function filterTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const blocks = document.querySelectorAll('.category-block');
+            
+            blocks.forEach(block => {
+                const header = block.querySelector('.category-header h3');
+                const content = block.querySelector('.category-content');
+                const text = header.textContent.toLowerCase();
+                const tableText = content.textContent.toLowerCase();
+                
+                if (text.includes(filter) || tableText.includes(filter)) {
+                    block.style.display = 'block';
+                    if (filter && content.classList.contains('category-content')) {
+                        content.classList.add('active');
+                    }
+                } else {
+                    block.style.display = filter ? 'none' : 'block';
+                }
+            });
+        }
+
+        // 默认展开所有分类
+        document.querySelectorAll('.category-content').forEach(content => {
+            content.classList.add('active');
+        });
+        document.querySelectorAll('.toggle-icon').forEach(icon => {
+            icon.textContent = '▲';
+        });
+    </script>
+</body>
+</html>
